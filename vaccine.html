@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VEXORA | Vaccination Organizer</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h2>VAXORA</h2>
+        <p>Your Personal Vaccination Organizer</p>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <button onclick="showPage('home')">Dashboard</button>
+        <button onclick="showPage('records')">Records</button>
+        <button onclick="showPage('reminders')">Reminders</button>
+        <button onclick="showPage('history')">History</button>
+        <button onclick="showPage('profile')">Profile</button>
+    </nav>
+
+    <main>
+
+        <!-- DASHBOARD -->
+        <section id="home" class="page active">
+
+            <div class="welcome">
+                <p>YOUR HEALTH, ORGANISED</p>
+                <h1>Welcome to VEXORA.</h1>
+                <p>Keep your vaccination records safe and organised.</p>
+            </div>
+
+            <div class="banner">
+                <h2>Small steps.<br>Better peace of mind.</h2>
+
+                <p>
+                    Manage your vaccination records and never
+                    lose track of your entered due dates.
+                </p>
+
+                <button onclick="showPage('records')">
+                    Manage Records
+                </button>
+            </div>
+
+            <div class="stats">
+
+                <div class="card">
+                    <h3>Total Records</h3>
+                    <h1 id="total">0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Upcoming</h3>
+                    <h1 id="upcoming">0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Overdue</h3>
+                    <h1 id="overdue">0</h1>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h2>Upcoming Vaccinations</h2>
+                <div id="homeReminders"></div>
+            </div>
+
+        </section>
+
+
+        <!-- VACCINATION RECORDS -->
+        <section id="records" class="page">
+
+            <h1>Vaccination Records</h1>
+            <p>Add and manage your vaccination details.</p>
+
+            <div class="card">
+
+                <h2>Add / Edit Vaccine</h2>
+
+                <form id="vaccineForm">
+
+                    <input type="hidden" id="editId">
+
+                    <label>Vaccine Name</label>
+                    <input type="text" id="vaccineName"
+                           placeholder="Example: Hepatitis B" required>
+
+                    <label>Dose Number</label>
+                    <input type="number" id="dose"
+                           min="1" max="99" required>
+
+                    <label>Vaccination Date</label>
+                    <input type="date" id="vaccineDate" required>
+
+                    <label>Next Due Date (Optional)</label>
+                    <input type="date" id="nextDate">
+
+                    <label>Or Calculate After (Months)</label>
+                    <input type="number" id="months"
+                           min="1" max="240"
+                           placeholder="Example: 6">
+
+                    <p class="hint">
+                        Enter an interval advised by a healthcare professional.
+                        A manually entered due date takes priority.
+                    </p>
+
+                    <label>Hospital / Clinic</label>
+                    <input type="text" id="hospital"
+                           placeholder="Hospital name">
+
+                    <label>Notes</label>
+                    <textarea id="notes"
+                              placeholder="Additional information"></textarea>
+
+                    <label>Vaccination Document</label>
+                    <input type="file" id="document"
+                           accept=".pdf,.jpg,.jpeg,.png">
+
+                    <p class="hint">
+                        Optional PDF or image. Maximum size: 500 KB.
+                    </p>
+
+                    <button type="submit">Save Record</button>
+
+                    <button type="button" class="secondary"
+                            onclick="resetForm()">
+                        Clear Form
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Saved Vaccination Records</h2>
+
+                <input type="text" id="search"
+                       placeholder="Search vaccine..."
+                       oninput="displayRecords()">
+
+                <div id="recordList"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- REMINDERS -->
+        <section id="reminders" class="page">
+
+            <h1>Vaccination Reminders</h1>
+
+            <p>
+                View your upcoming and overdue vaccination dates.
+            </p>
+
+            <div class="card">
+
+                <h2>Browser Notifications</h2>
+
+                <button onclick="enableAlerts()">
+                    Enable Browser Alerts
+                </button>
+
+                <p class="hint">
+                    Notifications require browser permission.
+                    The website must be open for its checks to run.
+                </p>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Your Reminders</h2>
+
+                <div id="reminderList"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section id="history" class="page">
+
+            <h1>Vaccination History</h1>
+
+            <p>All your previously entered vaccinations.</p>
+
+            <button onclick="exportCSV()">
+                Download History (CSV)
+            </button>
+
+            <div class="card">
+
+                <div id="historyList"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE -->
+        <section id="profile" class="page">
+
+            <h1>My Profile</h1>
+
+            <p>Manage your personal information.</p>
+
+            <div class="card">
+
+                <h2>Personal Details</h2>
+
+                <form id="profileForm">
+
+                    <label>Full Name</label>
+                    <input type="text" id="name" required>
+
+                    <label>Date of Birth</label>
+                    <input type="date" id="dob">
+
+                    <label>Email</label>
+                    <input type="email" id="email">
+
+                    <button type="submit">Save Profile</button>
+
+                </form>
+
+            </div>
+
+
+            <!-- BACKUP -->
+            <div class="card">
+
+                <h2>Backup & Restore</h2>
+
+                <button onclick="downloadBackup()">
+                    Download Backup
+                </button>
+
+                <label>Restore Backup</label>
+
+                <input type="file" id="backupFile"
+                       accept=".json">
+
+                <button onclick="restoreBackup()">
+                    Restore Data
+                </button>
+
+            </div>
+
+
+            <!-- PIN LOCK -->
+            <div class="card">
+
+                <h2>Simple PIN Lock</h2>
+
+                <p class="hint">
+                    This is a classroom demonstration, not secure
+                    authentication or data encryption.
+                </p>
+
+                <input type="password" id="newPin"
+                       maxlength="4"
+                       placeholder="Enter 4-digit PIN">
+
+                <button onclick="savePin()">Save PIN</button>
+
+                <button onclick="lockWebsite()">Lock Website</button>
+
+                <button class="secondary" onclick="removePin()">
+                    Remove PIN
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- LOCK SCREEN -->
+    <div id="lockScreen" class="lockScreen">
+
+        <div class="lockBox">
+
+            <h2>Welcome Back</h2>
+
+            <p>Enter your PIN to continue.</p>
+
+            <input type="password" id="unlockPin"
+                   maxlength="4"
+                   placeholder="4-digit PIN">
+
+            <button onclick="unlockWebsite()">Unlock</button>
+
+            <p class="hint">Classroom demonstration only.</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>© 2026 Immunote | Vaccination Record Organizer</p>
+
+        <p>Made with care.</p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
